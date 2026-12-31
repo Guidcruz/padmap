@@ -1,0 +1,594 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Icon, Card, Btn, Keycap, Dropdown, Toggle, SectionLabel, Checkbox, Nav } from "components.slint";
+import { HelpUi } from "help.slint";
+
+export struct AutoRuleRow {
+    process: string,
+    profile: string,
+}
+
+// State and callbacks of the Settings screen, driven from Rust (src/ui/settings.rs).
+export global SetUi {
+    in-out property <bool> start-with-windows;
+    in-out property <bool> start-minimized;
+    in-out property <bool> close-to-tray;
+    in-out property <bool> notify-devices;
+    in-out property <bool> vibrate-switch;
+    in property <[string]> hotkey-keys;
+    in property <bool> hotkey-recording;
+    in property <string> hotkey-error;
+    // 0 automatic, 1 Português (Brasil), 2 English
+    in-out property <int> language;
+    in property <string> config-dir;
+    in property <string> message;
+
+    callback set-start-with-windows(bool);
+    callback set-start-minimized(bool);
+    callback set-close-to-tray(bool);
+    callback set-notify-devices(bool);
+    callback set-vibrate-switch(bool);
+    callback record-hotkey();
+    callback cancel-hotkey();
+    callback clear-hotkey();
+    callback set-language(int);
+    callback open-config-dir();
+
+    // Import / export
+    in-out property <bool> inc-profiles: true;
+    in-out property <bool> inc-devices: true;
+    in-out property <bool> inc-settings: true;
+    in property <string> last-backup;
+    in property <bool> import-pending;
+    in property <string> import-summary;
+    // Result of the last export/import (error when import-failed).
+    in property <string> import-status;
+    in property <bool> import-failed;
+    callback export();
+    callback import();
+    callback import-merge();
+    callback import-replace();
+    callback import-cancel();
+
+    // Automatic profiles
+    in-out property <bool> auto-enabled;
+    in property <[AutoRuleRow]> rules;
+    in property <[string]> profile-names;
+    in property <[string]> open-programs;
+    in-out property <string> new-process;
+    in-out property <int> new-profile: -1;
+    in-out property <int> picked-program: -1;
+    in property <string> rule-error;
+    callback set-auto-enabled(bool);
+    callback add-rule();
+    callback remove-rule(int);
+    callback pick-program(int);
+}
+
+component SettingRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> divider: true;
+    min-height: 60px;
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                font-size: 14px;
+                color: Theme.text;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                font-size: 12px;
+                color: Theme.text2;
+                wrap: word-wrap;
+            }
+        }
+        @children
+    }
+    if root.divider: Rectangle {
+        x: 18px;
+        y: parent.height - 1px;
+        width: parent.width - 36px;
+        height: 1px;
+        background: Theme.card-border;
+    }
+}
+
+component ToggleRow inherits SettingRow {
+    in-out property <bool> checked;
+    callback toggled(bool);
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        Toggle {
+            checked <=> root.checked;
+            toggled(v) => {
+                root.toggled(v);
+            }
+        }
+    }
+}
+
+export component SettingsPage inherits VerticalLayout {
+    padding: 28px;
+    spacing: 16px;
+
+    VerticalLayout {
+        spacing: 4px;
+        Text {
+            text: @tr("Settings");
+            font-size: 24px;
+            font-weight: 600;
+            color: Theme.text;
+        }
+        Text {
+            text: @tr("How PadMap starts, behaves and talks to you.");
+            font-size: 13px;
+            color: Theme.text2;
+        }
+    }
+
+    if SetUi.message != "": Rectangle {
+        background: #ff9b8a14;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: #ff9b8a55;
+        HorizontalLayout {
+            padding: 10px;
+            Text {
+                text: SetUi.message;
+                font-size: 13px;
+                color: Theme.text;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: 16px;
+            padding-right: 12px;
+
+            SectionLabel {
+                text: @tr("GENERAL");
+            }
+            Card {
+                VerticalLayout {
+                    ToggleRow {
+                        title: @tr("Start with Windows");
+                        description: @tr("Open PadMap automatically when you sign in.");
+                        checked <=> SetUi.start-with-windows;
+                        toggled(v) => {
+                            SetUi.set-start-with-windows(v);
+                        }
+                    }
+                    ToggleRow {
+                        title: @tr("Start minimized");
+                        description: @tr("When started with Windows, stay in the notification area.");
+                        checked <=> SetUi.start-minimized;
+                        toggled(v) => {
+                            SetUi.set-start-minimized(v);
+                        }
+                    }
+                    ToggleRow {
+                        title: @tr("Minimize on close");
+                        description: @tr("The window's X keeps PadMap running in the notification area.");
+                        checked <=> SetUi.close-to-tray;
+                        toggled(v) => {
+                            SetUi.set-close-to-tray(v);
+                        }
+                    }
+                    ToggleRow {
+                        title: @tr("Notify when a controller connects");
+                        description: @tr("Show a Windows notification when a controller connects or disconnects.");
+                        checked <=> SetUi.notify-devices;
+                        toggled(v) => {
+                            SetUi.set-notify-devices(v);
+                        }
+                    }
+                    ToggleRow {
+                        title: @tr("Vibrate on profile switch");
+                        description: @tr("A short vibration confirms the new profile (controllers that support it).");
+                        checked <=> SetUi.vibrate-switch;
+                        toggled(v) => {
+                            SetUi.set-vibrate-switch(v);
+                        }
+                    }
+                    SettingRow {
+                        title: @tr("Global shortcut to pause");
+                        description: SetUi.hotkey-error != "" ? SetUi.hotkey-error : @tr("Pauses and resumes the mapping from any program.");
+                        HorizontalLayout {
+                            spacing: 8px;
+                            horizontal-stretch: 0;
+                            alignment: end;
+                            if SetUi.hotkey-recording: VerticalLayout {
+                                alignment: center;
+                                Text {
+                                    text: @tr("Press the combination…");
+                                    font-size: 13px;
+                                    color: Theme.accent;
+                                }
+                            }
+                            if !SetUi.hotkey-recording && SetUi.hotkey-keys.length == 0: VerticalLayout {
+                                alignment: center;
+                                Text {
+                                    text: @tr("None");
+                                    font-size: 13px;
+                                    color: Theme.text2;
+                                }
+                            }
+                            if !SetUi.hotkey-recording: HorizontalLayout {
+                                spacing: 5px;
+                                for k[i] in SetUi.hotkey-keys: HorizontalLayout {
+                                    spacing: 5px;
+                                    if i > 0: Text {
+                                        text: "+";
+                                        color: Theme.text2;
+                                        vertical-alignment: center;
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Keycap {
+                                            text: k;
+                                        }
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                if !SetUi.hotkey-recording: Btn {
+                                    text: @tr("Record");
+                                    icon: Icons.keyboard;
+                                    clicked => {
+                                        SetUi.record-hotkey();
+                                    }
+                                }
+                                if SetUi.hotkey-recording: Btn {
+                                    text: @tr("Cancel");
+                                    clicked => {
+                                        SetUi.cancel-hotkey();
+                                    }
+                                }
+                            }
+                            if !SetUi.hotkey-recording && SetUi.hotkey-keys.length > 0: VerticalLayout {
+                                alignment: center;
+                                Btn {
+                                    kind: 2;
+                                    text: @tr("Remove");
+                                    clicked => {
+                                        SetUi.clear-hotkey();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        title: "Idioma / Language";
+                        divider: false;
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 0;
+                            Dropdown {
+                                width: 220px;
+                                options: [@tr("Automatic (system)"), "Português (Brasil)", "English"];
+                                current <=> SetUi.language;
+                                changed(i) => {
+                                    SetUi.set-language(i);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionLabel {
+                text: @tr("IMPORT AND EXPORT");
+            }
+            Card {
+                VerticalLayout {
+                    padding: 18px;
+                    spacing: 12px;
+                    Text {
+                        text: @tr("Include in the file:");
+                        font-size: 13px;
+                        color: Theme.text2;
+                    }
+                    HorizontalLayout {
+                        spacing: 22px;
+                        alignment: start;
+                        Checkbox {
+                            text: @tr("All profiles");
+                            checked <=> SetUi.inc-profiles;
+                        }
+                        Checkbox {
+                            text: @tr("Controller nicknames and types");
+                            checked <=> SetUi.inc-devices;
+                        }
+                        Checkbox {
+                            text: @tr("General settings");
+                            checked <=> SetUi.inc-settings;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Btn {
+                            text: @tr("Export…");
+                            kind: 0;
+                            enabled: SetUi.inc-profiles || SetUi.inc-devices || SetUi.inc-settings;
+                            clicked => {
+                                SetUi.export();
+                            }
+                        }
+                        Btn {
+                            text: @tr("Import…");
+                            clicked => {
+                                SetUi.import();
+                            }
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
+                        Text {
+                            text: SetUi.last-backup == "" ? @tr("No backup yet") : @tr("Last backup: {0}", SetUi.last-backup);
+                            font-size: 12px;
+                            color: Theme.text2;
+                            vertical-alignment: center;
+                        }
+                    }
+                    if SetUi.import-status != "": Text {
+                        text: SetUi.import-status;
+                        font-size: 12px;
+                        color: SetUi.import-failed ? Theme.danger : Theme.ok;
+                        wrap: word-wrap;
+                    }
+                    if SetUi.import-pending: Rectangle {
+                        background: #f5a52412;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: #f5a52455;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 10px;
+                            Text {
+                                text: SetUi.import-summary;
+                                font-size: 13px;
+                                color: Theme.text;
+                                wrap: word-wrap;
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: start;
+                                Btn {
+                                    text: @tr("Merge with current");
+                                    kind: 0;
+                                    clicked => {
+                                        SetUi.import-merge();
+                                    }
+                                }
+                                Btn {
+                                    text: @tr("Replace everything");
+                                    kind: 3;
+                                    clicked => {
+                                        SetUi.import-replace();
+                                    }
+                                }
+                                Btn {
+                                    text: @tr("Cancel");
+                                    kind: 2;
+                                    clicked => {
+                                        SetUi.import-cancel();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: start;
+                SectionLabel {
+                    text: @tr("AUTOMATIC PROFILES");
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    HorizontalLayout {
+                        spacing: 4px;
+                        VerticalLayout {
+                            alignment: center;
+                            Icon {
+                                d: Icons.help;
+                                size: 14px;
+                                tint: Theme.accent;
+                            }
+                        }
+                        Text {
+                            text: @tr("How does it work?");
+                            font-size: 12px;
+                            color: help-ta.has-hover ? Theme.accent.brighter(0.1) : Theme.accent;
+                            vertical-alignment: center;
+                        }
+                    }
+                    help-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            HelpUi.open-topic = 4;
+                            Nav.page = 4;
+                        }
+                    }
+                }
+            }
+            Card {
+                VerticalLayout {
+                    ToggleRow {
+                        title: @tr("Switch profiles automatically");
+                        description: @tr("While the program is in the foreground, every controller that has a profile with that name uses it. Leaving the program switches back.");
+                        checked <=> SetUi.auto-enabled;
+                        toggled(v) => {
+                            SetUi.set-auto-enabled(v);
+                        }
+                    }
+                    VerticalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-top: 4px;
+                        padding-bottom: 16px;
+                        spacing: 8px;
+                        if SetUi.rules.length == 0: Text {
+                            text: @tr("No rules yet.");
+                            font-size: 13px;
+                            color: Theme.text2;
+                        }
+                        for r[i] in SetUi.rules: Rectangle {
+                            height: 38px;
+                            border-radius: 6px;
+                            background: Theme.field;
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 4px;
+                                spacing: 10px;
+                                Text {
+                                    text: r.process;
+                                    font-family: Theme.mono;
+                                    font-size: 13px;
+                                    color: Theme.text;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: "→";
+                                    color: Theme.text2;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: r.profile;
+                                    font-size: 13px;
+                                    color: Theme.text;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                    overflow: elide;
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Btn {
+                                        kind: 3;
+                                        icon: Icons.trash;
+                                        height: 30px;
+                                        clicked => {
+                                            SetUi.remove-rule(i);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Rectangle {
+                                width: 200px;
+                                height: 32px;
+                                border-radius: 6px;
+                                background: Theme.field;
+                                border-width: 1px;
+                                border-color: proc-input.has-focus ? Theme.accent : Theme.field-border;
+                                if SetUi.new-process == "": Text {
+                                    x: 10px;
+                                    height: parent.height;
+                                    text: @tr("program.exe");
+                                    font-family: Theme.mono;
+                                    font-size: 13px;
+                                    color: Theme.text2;
+                                    vertical-alignment: center;
+                                }
+                                proc-input := TextInput {
+                                    x: 10px;
+                                    width: parent.width - 20px;
+                                    height: parent.height;
+                                    vertical-alignment: center;
+                                    single-line: true;
+                                    font-family: Theme.mono;
+                                    font-size: 13px;
+                                    color: Theme.text;
+                                    text <=> SetUi.new-process;
+                                }
+                            }
+                            Dropdown {
+                                width: 190px;
+                                options: SetUi.open-programs;
+                                current <=> SetUi.picked-program;
+                                placeholder: @tr("Open programs…");
+                                enabled: SetUi.open-programs.length > 0;
+                                changed(i) => {
+                                    SetUi.pick-program(i);
+                                }
+                            }
+                            Text {
+                                text: "→";
+                                color: Theme.text2;
+                                vertical-alignment: center;
+                            }
+                            Dropdown {
+                                width: 190px;
+                                options: SetUi.profile-names;
+                                current <=> SetUi.new-profile;
+                                placeholder: @tr("Profile name");
+                            }
+                            Btn {
+                                text: @tr("Add");
+                                enabled: SetUi.new-process != "" && SetUi.new-profile >= 0;
+                                clicked => {
+                                    SetUi.add-rule();
+                                }
+                            }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                            }
+                        }
+                        if SetUi.rule-error != "": Text {
+                            text: SetUi.rule-error;
+                            font-size: 12px;
+                            color: Theme.danger;
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Text {
+                    text: @tr("Configuration folder:");
+                    font-size: 12px;
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    HorizontalLayout {
+                        Text {
+                            text: SetUi.config-dir;
+                            font-family: Theme.mono;
+                            font-size: 12px;
+                            color: folder-ta.has-hover ? Theme.accent.brighter(0.1) : Theme.accent;
+                            vertical-alignment: center;
+                        }
+                    }
+                    folder-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            SetUi.open-config-dir();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

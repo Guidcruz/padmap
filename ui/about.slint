@@ -1,0 +1,175 @@
+import { AboutSlint } from "std-widgets.slint";
+import { Theme, Logo, Card, Btn, Icons } from "components.slint";
+
+// Data for the About screen, set from Rust (version comes from Cargo.toml).
+export global AboutUi {
+    in property <string> version;
+    in property <string> year;
+    // Already shortened with "…" in the middle when too long.
+    in property <string> config-dir;
+    callback open-config-dir();
+}
+
+component Tag inherits Rectangle {
+    in property <string> text;
+    border-radius: 5px;
+    background: #f5a5241a;
+    border-width: 1px;
+    border-color: #f5a52455;
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        padding-top: 3px;
+        padding-bottom: 3px;
+        Text {
+            text: root.text;
+            font-size: 12px;
+            color: Theme.accent;
+        }
+    }
+}
+
+component InfoRow inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> mono;
+    in property <bool> divider: true;
+    min-height: 50px;
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 16px;
+        Text {
+            width: 200px;
+            text: root.label;
+            font-size: 13px;
+            color: Theme.text2;
+            vertical-alignment: center;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.value;
+            font-family: root.mono ? Theme.mono : "Segoe UI";
+            font-size: 13px;
+            color: Theme.text;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        @children
+    }
+    if root.divider: Rectangle {
+        x: 20px;
+        y: parent.height - 1px;
+        width: parent.width - 40px;
+        height: 1px;
+        background: Theme.card-border;
+    }
+}
+
+export component AboutPage inherits VerticalLayout {
+    padding: 28px;
+    spacing: 16px;
+    alignment: start;
+
+    Text {
+        text: @tr("About");
+        font-size: 24px;
+        font-weight: 600;
+        color: Theme.text;
+    }
+
+    Card {
+        border-color: #f5a52455;
+        HorizontalLayout {
+            padding: 24px;
+            spacing: 22px;
+            Logo {
+                size: 88px;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                Text {
+                    text: "PadMap";
+                    font-size: 26px;
+                    font-weight: 700;
+                    color: Theme.text;
+                }
+                Text {
+                    text: @tr("Turns your controller buttons into keys and shortcuts.");
+                    font-size: 14px;
+                    color: Theme.text2;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Tag {
+                        text: @tr("Version {0}", AboutUi.version);
+                    }
+                    Tag {
+                        text: "Windows 10/11 · x64";
+                    }
+                }
+            }
+        }
+    }
+
+    Card {
+        VerticalLayout {
+            InfoRow {
+                label: @tr("Version");
+                value: AboutUi.version;
+                mono: true;
+            }
+            InfoRow {
+                label: @tr("Developed by");
+                value: "Guilherme Cruz";
+            }
+            InfoRow {
+                label: @tr("Made with");
+                value: "Rust";
+            }
+            InfoRow {
+                label: @tr("Configuration folder");
+                value: AboutUi.config-dir;
+                mono: true;
+                divider: false;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Btn {
+                        text: @tr("Open folder");
+                        clicked => {
+                            AboutUi.open-config-dir();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Card {
+        HorizontalLayout {
+            padding: 18px;
+            spacing: 20px;
+            alignment: start;
+            AboutSlint {
+                height: 110px;
+            }
+            Text {
+                text: @tr("UI made with Slint");
+                font-size: 14px;
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    Text {
+        text: @tr("© {0} Guilherme Cruz. Open source (GPL-3.0)", AboutUi.year);
+        font-size: 12px;
+        color: Theme.text2;
+        horizontal-alignment: center;
+    }
+}

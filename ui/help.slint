@@ -1,0 +1,168 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Icon, Card } from "components.slint";
+
+// Which help topic is expanded (-1 = none). Set from other screens that link here.
+export global HelpUi {
+    in-out property <int> open-topic: 0;
+}
+
+// One collapsible topic; each paragraph is its own Text.
+component HelpTopic inherits Card {
+    in property <int> index;
+    in property <string> title;
+    in property <[string]> paragraphs;
+    property <bool> open: HelpUi.open-topic == root.index;
+    border-color: open ? #f5a52466 : Theme.card-border;
+    VerticalLayout {
+        Rectangle {
+            height: 52px;
+            background: head-ta.has-hover ? Theme.hover : transparent;
+            border-radius: 10px;
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                Text {
+                    text: root.title;
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        d: root.open ? "M6 15l6-6l6 6" : "M6 9l6 6l6-6";
+                        size: 16px;
+                        tint: Theme.text2;
+                    }
+                }
+            }
+            head-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    HelpUi.open-topic = root.open ? -1 : root.index;
+                }
+            }
+        }
+        // Always instantiated (collapsed to 0 when closed): wrapped text measures its height
+        // with its current width, which is only right once it has been laid out.
+        Rectangle {
+            clip: true;
+            height: root.open ? body.preferred-height : 0px;
+            body := VerticalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 18px;
+                spacing: 12px;
+                for p in root.paragraphs: Text {
+                    text: p;
+                    font-size: 13px;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+}
+
+export component HelpPage inherits VerticalLayout {
+    padding: 28px;
+    spacing: 16px;
+
+    VerticalLayout {
+        spacing: 4px;
+        Text {
+            text: @tr("Help");
+            font-size: 24px;
+            font-weight: 600;
+            color: Theme.text;
+        }
+        Text {
+            text: @tr("How PadMap works, step by step. Click a topic to open it.");
+            font-size: 13px;
+            color: Theme.text2;
+        }
+    }
+
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            padding-right: 12px;
+
+            HelpTopic {
+                index: 0;
+                title: @tr("Getting started");
+                paragraphs: [
+                    @tr("PadMap turns what you press on a controller into keys, text or mouse actions, in any program — even when its window is closed."),
+                    @tr("1. Connect the controller. It shows up on the Controllers screen with a number (#1, #2…).\n2. Open Mapping, pick the controller's tab and click “+ New mapping”.\n3. Click “Detect” and press the button (or move the axis) you want to use.\n4. Choose what it does: click “Record shortcut” and press the key combination on the keyboard.\n5. Click “Save”. Done: pressing that button now sends those keys."),
+                    @tr("Use “Test” to fire the action after 3 seconds, so you can switch to the target window first."),
+                ];
+            }
+            HelpTopic {
+                index: 1;
+                title: @tr("Controllers");
+                paragraphs: [
+                    @tr("Each controller gets a number that stays the same between sessions. Click the pencil to give it a nickname (e.g. “Living room pad”)."),
+                    @tr("“Identify” makes Xbox-compatible controllers vibrate. On any controller, the card lights up while you press something on it — handy when two identical controllers are connected."),
+                    @tr("The Input monitor on the right shows the selected controller live: buttons light up and axis bars move. A controller that is unplugged stays on the list as “Disconnected”, with its mappings kept. “⋯ › Forget this controller” deletes it and its mappings."),
+                ];
+            }
+            HelpTopic {
+                index: 2;
+                title: @tr("Mappings and trigger modes");
+                paragraphs: [
+                    @tr("A mapping links one input of the controller to one action. Each input can have only one mapping per profile; if you detect an input that is already used, the editor offers “Replace”."),
+                    @tr("Trigger modes:\n• Press — one quick tap each time.\n• Hold — the keys stay down while you hold the button (good for Shift, running, aiming).\n• Toggle — first press holds the keys, second press releases them.\n• Repeat — fires once and, if you keep holding, repeats after a short delay (like holding a key on the keyboard).\n• Turbo — fires continuously while held, at the speed you choose."),
+                    @tr("Triggers, sticks and pedals are axes. The threshold says how far the axis must move before the action fires (e.g. 40%). Pedals are measured from fully released to fully pressed."),
+                ];
+            }
+            HelpTopic {
+                index: 3;
+                title: @tr("Profiles");
+                paragraphs: [
+                    @tr("A profile is a set of mappings for one controller. You can have several — for example “Video editing” and “Game” — and only one is active at a time on each controller."),
+                    @tr("Ways to change the active profile:\n• Mapping screen › choose the profile › “Use this profile”.\n• Notification-area icon › Active profile.\n• A mapping with the action “Switch profile” (e.g. LB goes to another profile).\n• Automatically, depending on the program in use (see the next topic)."),
+                    @tr("The sidebar status and the tray icon tooltip show which profile is in use."),
+                ];
+            }
+            HelpTopic {
+                index: 4;
+                title: @tr("Automatic profiles");
+                paragraphs: [
+                    @tr("Automatic profiles change the profile by themselves according to the program in the foreground (the window you are using)."),
+                    @tr("The link is the profile NAME. A rule says: “while program X is in front, use the profile called Y”. Every connected controller that has a profile with that exact name switches to it; controllers without it keep their current profile. When you go to another program, they return to their normal profile."),
+                    @tr("Example — DaVinci Resolve:\n1. In Mapping, create a profile called “Video editing” on your controller and map the buttons you want there.\n2. In Settings › Automatic profiles, turn on “Switch profiles automatically”.\n3. In the program field type Resolve.exe (or pick it from “Open programs…” while Resolve is open), choose “Video editing” as the profile name and click “Add”.\n4. Now, whenever Resolve is the active window, the controller uses “Video editing”. The screen shows “(automatic)” next to the profile name."),
+                    @tr("Tip: the program name is the executable file name (Resolve.exe, chrome.exe…). “Open programs…” lists the ones running right now so you don't have to guess."),
+                ];
+            }
+            HelpTopic {
+                index: 5;
+                title: @tr("Pause, notification area and starting with Windows");
+                paragraphs: [
+                    @tr("Pause stops all mappings at once (and releases any key PadMap is holding). Use the button at the bottom of the sidebar, the tray menu, or the global shortcut (Ctrl+Alt+P by default — change it in Settings). When paused, the tray icon turns grey."),
+                    @tr("Closing the window with X keeps PadMap running in the notification area (if “Minimize on close” is on): the mapping keeps working and the window is rebuilt when you click the tray icon. To quit for real, use “Quit” in the tray menu."),
+                    @tr("“Start with Windows” opens PadMap when you sign in; with “Start minimized” it goes straight to the notification area."),
+                ];
+            }
+            HelpTopic {
+                index: 6;
+                title: @tr("Backup: export and import");
+                paragraphs: [
+                    @tr("“Export…” saves a .padmap.json file with what you tick: all profiles, controller nicknames and types, and general settings. Keep it as a backup or copy it to another PC."),
+                    @tr("“Import…” reads such a file, checks it and shows a summary before changing anything:\n• Merge with current — keeps what you have and adds what is in the file. Profiles with the same name are replaced by the file's version; new profiles and controllers are added.\n• Replace everything — what is in the file replaces the current configuration (parts not included in the file stay as they are)."),
+                ];
+            }
+            HelpTopic {
+                index: 7;
+                title: @tr("Limitations");
+                paragraphs: [
+                    @tr("• Games still see the original controller as well. Hiding it needs a driver such as HidHide, which PadMap does not install.\n• Programs running as administrator do not receive PadMap's keys unless PadMap also runs as administrator (a Windows security rule).\n• Some games with anti-cheat ignore simulated keys.\n• Vibration works only on Xbox-compatible controllers."),
+                ];
+            }
+        }
+    }
+}

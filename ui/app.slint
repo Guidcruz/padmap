@@ -1,0 +1,784 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Icon, Logo, Card, Btn, Segmented, Keycap, AxisBar, StatusDot, NavItem, MenuItem, SectionLabel, Nav } from "components.slint";
+import { MappingPage, MapUi, TabItem, BindingRow } from "mapping.slint";
+import { SettingsPage, SetUi, AutoRuleRow } from "settings.slint";
+import { AboutPage, AboutUi } from "about.slint";
+import { HelpPage, HelpUi } from "help.slint";
+
+export { Theme, MapUi, TabItem, BindingRow, SetUi, AboutUi, AutoRuleRow, HelpUi }
+
+export struct DeviceCard {
+    id: string,
+    slot: int,
+    // Alias, or the model name when there is no alias.
+    title: string,
+    alias: string,
+    name: string,
+    connected: bool,
+    status: string,
+    vidpid: string,
+    counts: string,
+    profile: string,
+    // 0 gamepad, 1 wheel, 2 joystick, 3 arcade, 4 generic
+    kind: int,
+    can-vibrate: bool,
+    // Lit for a moment whenever the controller sends input.
+    flash: bool,
+}
+
+export struct MonButton {
+    label: string,
+    pressed: bool,
+}
+
+export struct MonAxis {
+    label: string,
+    value: float,
+    centered: bool,
+    text: string,
+}
+
+component PageHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    spacing: 16px;
+    VerticalLayout {
+        spacing: 4px;
+        horizontal-stretch: 1;
+        Text {
+            text: root.title;
+            font-size: 24px;
+            font-weight: 600;
+            color: Theme.text;
+        }
+        Text {
+            text: root.subtitle;
+            font-size: 13px;
+            color: Theme.text2;
+            wrap: word-wrap;
+        }
+    }
+    @children
+}
+
+component DeviceCardView inherits Card {
+    in property <DeviceCard> d;
+    in property <bool> selected;
+    callback select();
+    callback rename(string);
+    callback set-kind(int);
+    callback identify();
+    callback map();
+    callback forget();
+    property <bool> editing;
+    property <bool> confirm-forget;
+
+    border-color: d.flash ? Theme.accent : selected ? #f5a52466 : Theme.card-border;
+    animate border-color { duration: 120ms; }
+
+    TouchArea {
+        clicked => {
+            root.select();
+        }
+    }
+
+    HorizontalLayout {
+        padding: 18px;
+        spacing: 18px;
+
+        VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            width: 56px;
+            Text {
+                text: "#" + root.d.slot;
+                font-size: 30px;
+                font-weight: 700;
+                color: root.d.connected ? Theme.text : Theme.text2;
+            }
+            Icon {
+                d: Icons.kind(root.d.kind);
+                size: 26px;
+                tint: root.d.connected ? Theme.accent : Theme.text2;
+            }
+        }
+
+        VerticalLayout {
+            spacing: 8px;
+            alignment: start;
+
+            HorizontalLayout {
+                spacing: 10px;
+                height: 30px;
+                if !root.editing: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: root.d.title;
+                        font-size: 17px;
+                        font-weight: 600;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Btn {
+                        kind: 2;
+                        icon: Icons.pencil;
+                        height: 28px;
+                        clicked => {
+                            root.editing = true;
+                        }
+                    }
+                }
+                if root.editing: Rectangle {
+                    width: 280px;
+                    background: Theme.field;
+                    border-color: Theme.accent;
+                    border-width: 1px;
+                    border-radius: 6px;
+                    alias-input := TextInput {
+                        x: 8px;
+                        width: parent.width - 16px;
+                        height: parent.height;
+                        vertical-alignment: center;
+                        text: root.d.alias;
+                        font-size: 15px;
+                        color: Theme.text;
+                        single-line: true;
+                        init => {
+                            self.focus();
+                            self.select-all();
+                        }
+                        accepted => {
+                            root.rename(self.text);
+                            root.editing = false;
+                        }
+                        key-pressed(e) => {
+                            if (e.text == Key.Escape) {
+                                root.editing = false;
+                                return accept;
+                            }
+                            return reject;
+                        }
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        StatusDot {
+                            tint: root.d.connected ? Theme.ok : Theme.text2;
+                        }
+                    }
+                    Text {
+                        text: root.d.status;
+                        font-size: 13px;
+                        color: root.d.connected ? Theme.text : Theme.text2;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 14px;
+                Text {
+                    text: root.d.name;
+                    font-size: 13px;
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                    background: Theme.field;
+                    border-radius: 4px;
+                    HorizontalLayout {
+                        padding-left: 7px;
+                        padding-right: 7px;
+                        padding-top: 2px;
+                        padding-bottom: 2px;
+                        Text {
+                            text: root.d.vidpid;
+                            font-family: Theme.mono;
+                            font-size: 12px;
+                            color: Theme.text2;
+                        }
+                    }
+                    }
+                }
+                Text {
+                    text: root.d.counts;
+                    font-size: 13px;
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.d.profile;
+                    font-size: 13px;
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                Text {
+                    text: @tr("Type");
+                    font-size: 13px;
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                }
+                Segmented {
+                    options: [@tr("Gamepad"), @tr("Wheel"), @tr("Joystick"), @tr("Arcade"), @tr("Generic")];
+                    current: root.d.kind;
+                    changed(k) => {
+                        root.set-kind(k);
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                Btn {
+                    text: root.d.can-vibrate ? @tr("Identify (vibrate)") : @tr("Identify");
+                    icon: Icons.vibrate;
+                    enabled: root.d.connected;
+                    clicked => {
+                        root.identify();
+                    }
+                }
+                Btn {
+                    text: @tr("Map buttons");
+                    icon: Icons.keyboard;
+                    clicked => {
+                        root.map();
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+                Rectangle {
+                    width: 34px;
+                    Btn {
+                        kind: 2;
+                        icon: Icons.more;
+                        clicked => {
+                            menu.show();
+                        }
+                    }
+                    menu := PopupWindow {
+                        x: 34px - 240px;
+                        y: 38px;
+                        width: 240px;
+                        Rectangle {
+                            background: Theme.card;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: Theme.field-border;
+                            drop-shadow-blur: 14px;
+                            drop-shadow-color: #00000080;
+                            VerticalLayout {
+                                padding: 4px;
+                                MenuItem {
+                                    text: @tr("Forget this controller");
+                                    icon: Icons.trash;
+                                    danger: true;
+                                    clicked => {
+                                        root.confirm-forget = true;
+                                        menu.close();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.confirm-forget: Rectangle {
+                background: #ff9b8a14;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: #ff9b8a55;
+                HorizontalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("Forget #{0}? Its mappings will be deleted.", root.d.slot);
+                        color: Theme.text;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                        horizontal-stretch: 1;
+                    }
+                    Btn {
+                        text: @tr("Cancel");
+                        clicked => {
+                            root.confirm-forget = false;
+                        }
+                    }
+                    Btn {
+                        text: @tr("Forget");
+                        kind: 3;
+                        clicked => {
+                            root.confirm-forget = false;
+                            root.forget();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component InputMonitor inherits Card {
+    in property <string> device-title;
+    in property <bool> has-device;
+    in property <[MonButton]> buttons;
+    in property <[MonAxis]> axes;
+    in property <[string]> log;
+    // Compact grid for controllers with many buttons (wheels report up to 128).
+    property <bool> compact: root.buttons.length > 40;
+    property <length> cell-w: compact ? 27px : 34px;
+    property <length> cell-h: compact ? 20px : 24px;
+    property <length> gap: compact ? 4px : 5px;
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        Text {
+            text: @tr("Input monitor");
+            font-size: 16px;
+            font-weight: 600;
+            color: Theme.text;
+        }
+        Text {
+            text: root.has-device ? root.device-title : @tr("Select a connected controller to see its input.");
+            font-size: 13px;
+            color: Theme.text2;
+            wrap: word-wrap;
+        }
+        if root.has-device: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: 10px;
+                padding-right: 10px;
+                SectionLabel {
+                    text: @tr("BUTTONS");
+                }
+                grid := Rectangle {
+                    property <int> cols: max(1, floor((self.width + root.gap) / (root.cell-w + root.gap)));
+                    height: ceil(root.buttons.length / self.cols) * (root.cell-h + root.gap);
+                    for b[i] in root.buttons: Rectangle {
+                        x: mod(i, grid.cols) * (root.cell-w + root.gap);
+                        y: floor(i / grid.cols) * (root.cell-h + root.gap);
+                        width: root.cell-w;
+                        height: root.cell-h;
+                        border-radius: 5px;
+                        background: b.pressed ? Theme.accent : Theme.field;
+                        border-width: 1px;
+                        border-color: b.pressed ? Theme.accent : Theme.field-border;
+                        Text {
+                            text: b.label;
+                            font-family: Theme.mono;
+                            // Five characters fit a cell; longer labels ("Create") shrink to fit.
+                            font-size: (root.compact ? 10px : 11px) * min(1, 5 / max(1, b.label.character-count));
+                            color: b.pressed ? Theme.on-accent : Theme.text2;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                if root.axes.length > 0: SectionLabel {
+                    text: @tr("AXES");
+                }
+                for a in root.axes: AxisBar {
+                    label: a.label;
+                    value: a.value;
+                    centered: a.centered;
+                    value-text: a.text;
+                }
+                SectionLabel {
+                    text: @tr("LATEST INPUT");
+                }
+                if root.log.length == 0: Text {
+                    text: @tr("Press something on the controller…");
+                    font-size: 12px;
+                    color: Theme.text2;
+                }
+                for line in root.log: Text {
+                    text: line;
+                    font-family: Theme.mono;
+                    font-size: 12px;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if !root.has-device: Rectangle {
+            vertical-stretch: 1;
+        }
+    }
+}
+
+component ControllersPage inherits VerticalLayout {
+    in property <[DeviceCard]> devices;
+    in-out property <int> selected;
+    in property <string> monitor-title;
+    in property <bool> monitor-active;
+    in property <[MonButton]> mon-buttons;
+    in property <[MonAxis]> mon-axes;
+    in property <[string]> mon-log;
+    callback rescan();
+    callback select(int);
+    callback rename(string, string);
+    callback set-kind(string, int);
+    callback identify(string);
+    callback map(string);
+    callback forget(string);
+
+    padding: 28px;
+    spacing: 20px;
+
+    PageHeader {
+        title: @tr("Connected controllers");
+        subtitle: @tr("Each controller gets a number. Press any button on it to see which card lights up.");
+        VerticalLayout {
+            alignment: start;
+            horizontal-stretch: 0;
+            Btn {
+                text: @tr("Detect again");
+                icon: Icons.refresh;
+                kind: 0;
+                clicked => {
+                    root.rescan();
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 20px;
+        vertical-stretch: 1;
+        if root.devices.length == 0: Card {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                alignment: center;
+                padding: 40px;
+                spacing: 10px;
+                Icon {
+                    d: Icons.gamepad;
+                    size: 40px;
+                    tint: Theme.text2;
+                    x: (parent.width - self.width) / 2;
+                }
+                Text {
+                    text: @tr("No controllers yet");
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: Theme.text;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: @tr("Plug in a controller or turn it on. It shows up here automatically.");
+                    font-size: 13px;
+                    color: Theme.text2;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if root.devices.length > 0: ScrollView {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: 14px;
+                padding-right: 12px;
+                for d[i] in root.devices: DeviceCardView {
+                    d: d;
+                    selected: i == root.selected;
+                    select => {
+                        root.selected = i;
+                        root.select(i);
+                    }
+                    rename(alias) => {
+                        root.rename(d.id, alias);
+                    }
+                    set-kind(k) => {
+                        root.set-kind(d.id, k);
+                    }
+                    identify => {
+                        root.selected = i;
+                        root.select(i);
+                        root.identify(d.id);
+                    }
+                    map => {
+                        root.map(d.id);
+                    }
+                    forget => {
+                        root.forget(d.id);
+                    }
+                }
+            }
+        }
+        InputMonitor {
+            width: 360px;
+            device-title: root.monitor-title;
+            has-device: root.monitor-active;
+            buttons: root.mon-buttons;
+            axes: root.mon-axes;
+            log: root.mon-log;
+        }
+    }
+}
+
+component StatusCard inherits Rectangle {
+    in property <bool> paused;
+    in property <string> status-line;
+    // Flipped from Rust to force a full repaint (see State::force_repaint).
+    in property <bool> repaint-flip;
+    in property <string> hotkey;
+    callback toggle-pause();
+    background: Theme.card;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.card-border;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                StatusDot {
+                    tint: root.paused ? Theme.accent : Theme.ok;
+                }
+            }
+            Text {
+                text: root.paused ? @tr("Paused") : @tr("Mapping active");
+                font-size: 13px;
+                font-weight: 600;
+                color: Theme.text;
+            }
+        }
+        Text {
+            text: root.status-line;
+            font-size: 12px;
+            color: Theme.text2;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            height: 34px;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: Theme.field-border;
+            background: pause-ta.has-hover ? #ffffff12 : #ffffff06;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 6px;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        d: root.paused ? Icons.play : Icons.pause;
+                        size: 15px;
+                    }
+                }
+                Text {
+                    text: root.paused ? @tr("Resume") : @tr("Pause");
+                    font-size: 13px;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if root.hotkey != "": VerticalLayout {
+                    alignment: center;
+                    Text {
+                        text: root.hotkey;
+                        font-family: Theme.mono;
+                        font-size: 11px;
+                        color: Theme.text2;
+                    }
+                }
+            }
+            pause-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.toggle-pause();
+                }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "PadMap";
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 1024px;
+    min-height: 680px;
+    // An invisible 1-unit change of the background repaints the whole window.
+    background: root.repaint-flip ? #111318 : Theme.bg;
+    default-font-family: "Segoe UI";
+    default-font-size: 14px;
+
+    // 0 controllers, 1 mapping, 2 settings, 3 about, 4 help
+    in-out property <int> page <=> Nav.page;
+
+    in property <[DeviceCard]> devices;
+    in-out property <int> selected-device: -1;
+    in property <string> monitor-title;
+    in property <bool> monitor-active;
+    in property <[MonButton]> mon-buttons;
+    in property <[MonAxis]> mon-axes;
+    in property <[string]> mon-log;
+
+    in property <bool> paused;
+    in property <string> status-line;
+    // Flipped from Rust to force a full repaint (see State::force_repaint).
+    in property <bool> repaint-flip;
+    in property <string> pause-hotkey;
+
+    callback rescan();
+    callback select-device(int);
+    callback rename-device(string, string);
+    callback set-device-kind(string, int);
+    callback identify-device(string);
+    callback map-device(string);
+    callback forget-device(string);
+    callback toggle-pause();
+    callback page-changed(int);
+
+    changed page => {
+        root.page-changed(self.page);
+    }
+
+    HorizontalLayout {
+        Rectangle {
+            width: 232px;
+            background: Theme.sidebar;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 4px;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-bottom: 22px;
+                    spacing: 10px;
+                    Logo {
+                        size: 28px;
+                    }
+                    Text {
+                        text: "PadMap";
+                        font-size: 17px;
+                        font-weight: 700;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                    }
+                }
+                NavItem {
+                    icon: Icons.gamepad;
+                    text: @tr("Controllers");
+                    active: root.page == 0;
+                    clicked => {
+                        root.page = 0;
+                    }
+                }
+                NavItem {
+                    icon: Icons.keyboard;
+                    text: @tr("Mapping");
+                    active: root.page == 1;
+                    clicked => {
+                        root.page = 1;
+                    }
+                }
+                NavItem {
+                    icon: Icons.settings;
+                    text: @tr("Settings");
+                    active: root.page == 2;
+                    clicked => {
+                        root.page = 2;
+                    }
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                }
+                NavItem {
+                    icon: Icons.help;
+                    text: @tr("Help");
+                    active: root.page == 4;
+                    clicked => {
+                        root.page = 4;
+                    }
+                }
+                NavItem {
+                    icon: Icons.info;
+                    text: @tr("About");
+                    active: root.page == 3;
+                    clicked => {
+                        root.page = 3;
+                    }
+                }
+                Rectangle {
+                    height: 10px;
+                }
+                StatusCard {
+                    paused: root.paused;
+                    status-line: root.status-line;
+                    hotkey: root.pause-hotkey;
+                    toggle-pause => {
+                        root.toggle-pause();
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            if root.page == 0: ControllersPage {
+                devices: root.devices;
+                selected <=> root.selected-device;
+                monitor-title: root.monitor-title;
+                monitor-active: root.monitor-active;
+                mon-buttons: root.mon-buttons;
+                mon-axes: root.mon-axes;
+                mon-log: root.mon-log;
+                rescan => {
+                    root.rescan();
+                }
+                select(i) => {
+                    root.select-device(i);
+                }
+                rename(id, alias) => {
+                    root.rename-device(id, alias);
+                }
+                set-kind(id, k) => {
+                    root.set-device-kind(id, k);
+                }
+                identify(id) => {
+                    root.identify-device(id);
+                }
+                map(id) => {
+                    root.map-device(id);
+                }
+                forget(id) => {
+                    root.forget-device(id);
+                }
+            }
+            if root.page == 1: MappingPage { }
+            if root.page == 2: SettingsPage { }
+            if root.page == 3: AboutPage { }
+            if root.page == 4: HelpPage { }
+        }
+    }
+}

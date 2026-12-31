@@ -1,0 +1,5 @@
+/target
+# Machine-specific: build output location (a local .cargo/config.toml redirects it outside the project) and Claude Code local settings
+/.cargo/config.toml
+.claude/settings.local.json
+*.json.tmp

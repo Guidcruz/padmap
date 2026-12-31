@@ -1,0 +1,555 @@
+# PadMap — Brazilian Portuguese translation of the Slint UI (source language: English).
+# Rust-side texts (tray menu, monitor labels, messages) live in src/i18n.rs.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# --- Navigation & status ---------------------------------------------------
+
+msgid "Controllers"
+msgstr "Controles"
+
+msgid "Mapping"
+msgstr "Mapeamento"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "About"
+msgstr "Sobre"
+
+msgid "Mapping active"
+msgstr "Mapeamento ativo"
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Resume"
+msgstr "Retomar"
+
+# --- Controllers screen ------------------------------------------------------
+
+msgid "Connected controllers"
+msgstr "Controles conectados"
+
+msgid "Each controller gets a number. Press any button on it to see which card lights up."
+msgstr "Cada controle recebe um número. Aperte qualquer botão dele para ver qual card acende."
+
+msgid "Detect again"
+msgstr "Detectar novamente"
+
+msgid "No controllers yet"
+msgstr "Nenhum controle ainda"
+
+msgid "Plug in a controller or turn it on. It shows up here automatically."
+msgstr "Conecte ou ligue um controle. Ele aparece aqui automaticamente."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Gamepad"
+msgstr "Gamepad"
+
+msgid "Wheel"
+msgstr "Volante"
+
+msgid "Joystick"
+msgstr "Joystick"
+
+msgid "Arcade"
+msgstr "Arcade"
+
+msgid "Generic"
+msgstr "Genérico"
+
+msgid "Identify (vibrate)"
+msgstr "Identificar (vibrar)"
+
+msgid "Identify"
+msgstr "Identificar"
+
+msgid "Map buttons"
+msgstr "Mapear botões"
+
+msgid "Forget this controller"
+msgstr "Esquecer este controle"
+
+msgid "Forget #{0}? Its mappings will be deleted."
+msgstr "Esquecer o #{0}? Os mapeamentos dele serão apagados."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Forget"
+msgstr "Esquecer"
+
+# --- Input monitor -----------------------------------------------------------
+
+msgid "Input monitor"
+msgstr "Monitor de entrada"
+
+msgid "Select a connected controller to see its input."
+msgstr "Selecione um controle conectado para ver as entradas dele."
+
+msgid "BUTTONS"
+msgstr "BOTÕES"
+
+msgid "AXES"
+msgstr "EIXOS"
+
+msgid "LATEST INPUT"
+msgstr "ÚLTIMAS ENTRADAS"
+
+msgid "Press something on the controller…"
+msgstr "Aperte algo no controle…"
+
+# --- Mapping screen ----------------------------------------------------------
+
+msgid "Choose a controller and a profile, then link each input to a key, text, mouse action or profile switch."
+msgstr "Escolha um controle e um perfil e ligue cada entrada a uma tecla, texto, ação do mouse ou troca de perfil."
+
+msgid "+ New mapping"
+msgstr "+ Novo mapeamento"
+
+msgid "No controllers yet. Connect one and it shows up here."
+msgstr "Nenhum controle ainda. Conecte um e ele aparece aqui."
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Active"
+msgstr "Ativo"
+
+msgid "Active (automatic)"
+msgstr "Ativo (automático)"
+
+msgid "Use this profile"
+msgstr "Usar este perfil"
+
+msgid "New profile"
+msgstr "Novo perfil"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Delete this profile and all its mappings?"
+msgstr "Excluir este perfil e todos os mapeamentos dele?"
+
+msgid "CONTROLLER INPUT"
+msgstr "ENTRADA DO CONTROLE"
+
+msgid "ACTION"
+msgstr "AÇÃO"
+
+msgid "MODE"
+msgstr "MODO"
+
+msgid "No mappings in this profile yet. Use “+ New mapping”."
+msgstr "Este perfil ainda não tem mapeamentos. Use “+ Novo mapeamento”."
+
+msgid "No action"
+msgstr "Sem ação"
+
+# --- Mapping editor ----------------------------------------------------------
+
+msgid "New mapping"
+msgstr "Novo mapeamento"
+
+msgid "Edit mapping"
+msgstr "Editar mapeamento"
+
+msgid "Select a mapping on the left, or create a new one."
+msgstr "Selecione um mapeamento à esquerda ou crie um novo."
+
+msgid "INPUT"
+msgstr "ENTRADA"
+
+msgid "Press a button or move an axis…"
+msgstr "Aperte um botão ou mova um eixo…"
+
+msgid "None yet"
+msgstr "Nenhuma ainda"
+
+msgid "Detect"
+msgstr "Detectar"
+
+msgid "Connect this controller to detect its inputs."
+msgstr "Conecte este controle para detectar as entradas dele."
+
+msgid "Axis threshold"
+msgstr "Limiar do eixo"
+
+msgid "ACTION TYPE"
+msgstr "TIPO DE AÇÃO"
+
+msgid "Shortcut"
+msgstr "Atalho"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Switch profile"
+msgstr "Trocar perfil"
+
+msgid "KEY COMBINATION"
+msgstr "COMBINAÇÃO DE TECLAS"
+
+msgid "Press the combination on the keyboard…"
+msgstr "Pressione a combinação no teclado…"
+
+msgid "No keys yet"
+msgstr "Nenhuma tecla ainda"
+
+msgid "Record shortcut"
+msgstr "Gravar atalho"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "TEXT TO TYPE"
+msgstr "TEXTO A DIGITAR"
+
+msgid "MOUSE"
+msgstr "MOUSE"
+
+msgid "Left"
+msgstr "Esquerdo"
+
+msgid "Right"
+msgstr "Direito"
+
+msgid "Middle"
+msgstr "Meio"
+
+msgid "Scroll ↑"
+msgstr "Rolar ↑"
+
+msgid "Scroll ↓"
+msgstr "Rolar ↓"
+
+msgid "GO TO PROFILE"
+msgstr "IR PARA O PERFIL"
+
+msgid "Create another profile for this controller first."
+msgstr "Crie outro perfil para este controle primeiro."
+
+msgid "Choose a profile"
+msgstr "Escolha um perfil"
+
+msgid "TRIGGER MODE"
+msgstr "MODO DE DISPARO"
+
+msgid "Press"
+msgstr "Pressionar"
+
+msgid "Hold"
+msgstr "Segurar"
+
+msgid "Toggle"
+msgstr "Alternar"
+
+msgid "Repeat"
+msgstr "Repetir"
+
+msgid "Turbo"
+msgstr "Turbo"
+
+msgid "One quick tap each time the input is activated."
+msgstr "Um toque rápido a cada vez que a entrada é acionada."
+
+msgid "Keys stay down while the input is active."
+msgstr "As teclas ficam pressionadas enquanto a entrada estiver acionada."
+
+msgid "First activation presses the keys, the second one releases them."
+msgstr "O 1º acionamento prende as teclas; o 2º solta."
+
+msgid "Fires once and, while held, repeats after the initial delay."
+msgstr "Dispara uma vez e, se continuar segurando, repete depois do atraso inicial."
+
+msgid "Fires repeatedly while the input is active."
+msgstr "Dispara sem parar enquanto a entrada estiver acionada."
+
+msgid "Initial delay"
+msgstr "Atraso inicial"
+
+msgid "Interval"
+msgstr "Intervalo"
+
+msgid "Speed"
+msgstr "Velocidade"
+
+msgid "/s"
+msgstr "/s"
+
+msgid "Test"
+msgstr "Testar"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Replace"
+msgstr "Substituir"
+
+# --- Settings screen ---------------------------------------------------------
+
+msgid "How PadMap starts, behaves and talks to you."
+msgstr "Como o PadMap inicia, se comporta e te avisa das coisas."
+
+msgid "GENERAL"
+msgstr "GERAL"
+
+msgid "Start with Windows"
+msgstr "Iniciar com o Windows"
+
+msgid "Open PadMap automatically when you sign in."
+msgstr "Abre o PadMap automaticamente quando você entra no Windows."
+
+msgid "Start minimized"
+msgstr "Iniciar minimizado"
+
+msgid "When started with Windows, stay in the notification area."
+msgstr "Ao iniciar com o Windows, fica só na área de notificação."
+
+msgid "Minimize on close"
+msgstr "Minimizar ao fechar"
+
+msgid "The window's X keeps PadMap running in the notification area."
+msgstr "O X da janela mantém o PadMap rodando na área de notificação."
+
+msgid "Notify when a controller connects"
+msgstr "Avisar ao conectar controle"
+
+msgid "Show a Windows notification when a controller connects or disconnects."
+msgstr "Mostra uma notificação do Windows quando um controle conecta ou desconecta."
+
+msgid "Vibrate on profile switch"
+msgstr "Vibrar ao trocar de perfil"
+
+msgid "A short vibration confirms the new profile (controllers that support it)."
+msgstr "Uma vibração curta confirma o novo perfil (nos controles que suportam)."
+
+msgid "Global shortcut to pause"
+msgstr "Atalho global para pausar"
+
+msgid "Pauses and resumes the mapping from any program."
+msgstr "Pausa e retoma o mapeamento de qualquer programa."
+
+msgid "Press the combination…"
+msgstr "Pressione a combinação…"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Record"
+msgstr "Gravar"
+
+msgid "Automatic (system)"
+msgstr "Automático (sistema)"
+
+msgid "Configuration folder:"
+msgstr "Pasta de configuração:"
+
+# --- About screen ------------------------------------------------------------
+
+msgid "Turns your controller buttons into keys and shortcuts."
+msgstr "Transforma os botões dos seus controles em teclas e atalhos."
+
+msgid "Version {0}"
+msgstr "Versão {0}"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Developed by"
+msgstr "Desenvolvido por"
+
+msgid "Made with"
+msgstr "Feito com"
+
+msgid "Configuration folder"
+msgstr "Pasta de configuração"
+
+msgid "Open folder"
+msgstr "Abrir pasta"
+
+msgid "UI made with Slint"
+msgstr "Interface feita com Slint"
+
+msgid "© {0} Guilherme Cruz. Open source (GPL-3.0)"
+msgstr "© {0} Guilherme Cruz. Código aberto (GPL-3.0)"
+
+# --- Import / export ---------------------------------------------------------
+
+msgid "IMPORT AND EXPORT"
+msgstr "IMPORTAR E EXPORTAR"
+
+msgid "Include in the file:"
+msgstr "Incluir no arquivo:"
+
+msgid "All profiles"
+msgstr "Todos os perfis"
+
+msgid "Controller nicknames and types"
+msgstr "Apelidos e tipos dos controles"
+
+msgid "General settings"
+msgstr "Configurações gerais"
+
+msgid "Export…"
+msgstr "Exportar…"
+
+msgid "Import…"
+msgstr "Importar…"
+
+msgid "No backup yet"
+msgstr "Nenhum backup ainda"
+
+msgid "Last backup: {0}"
+msgstr "Último backup: {0}"
+
+msgid "Merge with current"
+msgstr "Mesclar com o atual"
+
+msgid "Replace everything"
+msgstr "Substituir tudo"
+
+# --- Automatic profiles ------------------------------------------------------
+
+msgid "AUTOMATIC PROFILES"
+msgstr "PERFIS AUTOMÁTICOS"
+
+msgid "Switch profiles automatically"
+msgstr "Trocar de perfil automaticamente"
+
+msgid "While the program is in the foreground, every controller that has a profile with that name uses it. Leaving the program switches back."
+msgstr "Enquanto o programa estiver em primeiro plano, cada controle que tiver um perfil com esse nome passa a usá-lo. Ao sair do programa, volta ao perfil anterior."
+
+msgid "No rules yet."
+msgstr "Nenhuma regra ainda."
+
+msgid "program.exe"
+msgstr "programa.exe"
+
+msgid "Open programs…"
+msgstr "Programas abertos…"
+
+msgid "Profile name"
+msgstr "Nome do perfil"
+
+msgid "Add"
+msgstr "Adicionar"
+
+# --- Help screen -------------------------------------------------------------
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "How does it work?"
+msgstr "Como funciona?"
+
+msgid "How PadMap works, step by step. Click a topic to open it."
+msgstr "Como o PadMap funciona, passo a passo. Clique num tópico para abrir."
+
+msgid "Getting started"
+msgstr "Primeiros passos"
+
+msgid "PadMap turns what you press on a controller into keys, text or mouse actions, in any program — even when its window is closed."
+msgstr "O PadMap transforma o que você aperta no controle em teclas, texto ou ações do mouse, em qualquer programa — mesmo com a janela dele fechada."
+
+msgid "1. Connect the controller. It shows up on the Controllers screen with a number (#1, #2…).\n2. Open Mapping, pick the controller's tab and click “+ New mapping”.\n3. Click “Detect” and press the button (or move the axis) you want to use.\n4. Choose what it does: click “Record shortcut” and press the key combination on the keyboard.\n5. Click “Save”. Done: pressing that button now sends those keys."
+msgstr "1. Conecte o controle. Ele aparece na tela Controles com um número (#1, #2…).\n2. Abra Mapeamento, escolha a aba do controle e clique em “+ Novo mapeamento”.\n3. Clique em “Detectar” e aperte o botão (ou mova o eixo) que quer usar.\n4. Escolha o que ele faz: clique em “Gravar atalho” e aperte a combinação no teclado.\n5. Clique em “Salvar”. Pronto: apertar esse botão agora envia essas teclas."
+
+msgid "Use “Test” to fire the action after 3 seconds, so you can switch to the target window first."
+msgstr "Use “Testar” para disparar a ação depois de 3 segundos, dando tempo de ir para a janela de destino."
+
+msgid "Each controller gets a number that stays the same between sessions. Click the pencil to give it a nickname (e.g. “Living room pad”)."
+msgstr "Cada controle recebe um número que continua o mesmo entre uma sessão e outra. Clique no lápis para dar um apelido (ex.: “Controle da sala”)."
+
+msgid "“Identify” makes Xbox-compatible controllers vibrate. On any controller, the card lights up while you press something on it — handy when two identical controllers are connected."
+msgstr "“Identificar” faz os controles compatíveis com Xbox vibrarem. Em qualquer controle, o card acende enquanto você aperta algo nele — útil quando há dois controles iguais conectados."
+
+msgid "The Input monitor on the right shows the selected controller live: buttons light up and axis bars move. A controller that is unplugged stays on the list as “Disconnected”, with its mappings kept. “⋯ › Forget this controller” deletes it and its mappings."
+msgstr "O Monitor de entrada, à direita, mostra o controle selecionado ao vivo: os botões acendem e as barras dos eixos se mexem. Um controle desconectado continua na lista como “Desconectado”, com os mapeamentos guardados. “⋯ › Esquecer este controle” apaga o controle e os mapeamentos dele."
+
+msgid "Mappings and trigger modes"
+msgstr "Mapeamentos e modos de disparo"
+
+msgid "A mapping links one input of the controller to one action. Each input can have only one mapping per profile; if you detect an input that is already used, the editor offers “Replace”."
+msgstr "Um mapeamento liga uma entrada do controle a uma ação. Cada entrada só pode ter um mapeamento por perfil; se você detectar uma entrada que já está em uso, o editor oferece “Substituir”."
+
+msgid "Trigger modes:\n• Press — one quick tap each time.\n• Hold — the keys stay down while you hold the button (good for Shift, running, aiming).\n• Toggle — first press holds the keys, second press releases them.\n• Repeat — fires once and, if you keep holding, repeats after a short delay (like holding a key on the keyboard).\n• Turbo — fires continuously while held, at the speed you choose."
+msgstr "Modos de disparo:\n• Pressionar — um toque rápido a cada vez.\n• Segurar — as teclas ficam pressionadas enquanto você segura o botão (bom para Shift, correr, mirar).\n• Alternar — o 1º toque prende as teclas, o 2º solta.\n• Repetir — dispara uma vez e, se você continuar segurando, repete depois de um pequeno atraso (como segurar uma tecla no teclado).\n• Turbo — dispara sem parar enquanto você segura, na velocidade escolhida."
+
+msgid "Triggers, sticks and pedals are axes. The threshold says how far the axis must move before the action fires (e.g. 40%). Pedals are measured from fully released to fully pressed."
+msgstr "Gatilhos, analógicos e pedais são eixos. O limiar diz quanto o eixo precisa se mover para a ação disparar (ex.: 40%). Nos pedais, ele é medido de totalmente solto a totalmente pisado."
+
+msgid "Profiles"
+msgstr "Perfis"
+
+msgid "A profile is a set of mappings for one controller. You can have several — for example “Video editing” and “Game” — and only one is active at a time on each controller."
+msgstr "Um perfil é um conjunto de mapeamentos de um controle. Você pode ter vários — por exemplo “Edição de vídeo” e “Jogo” — e só um fica ativo por vez em cada controle."
+
+msgid "Ways to change the active profile:\n• Mapping screen › choose the profile › “Use this profile”.\n• Notification-area icon › Active profile.\n• A mapping with the action “Switch profile” (e.g. LB goes to another profile).\n• Automatically, depending on the program in use (see the next topic)."
+msgstr "Formas de trocar o perfil ativo:\n• Tela Mapeamento › escolha o perfil › “Usar este perfil”.\n• Ícone da área de notificação › Perfil ativo.\n• Um mapeamento com a ação “Trocar perfil” (ex.: o LB vai para outro perfil).\n• Automaticamente, conforme o programa em uso (veja o próximo tópico)."
+
+msgid "The sidebar status and the tray icon tooltip show which profile is in use."
+msgstr "O status no menu lateral e a dica do ícone da bandeja mostram qual perfil está em uso."
+
+msgid "Automatic profiles"
+msgstr "Perfis automáticos"
+
+msgid "Automatic profiles change the profile by themselves according to the program in the foreground (the window you are using)."
+msgstr "Os perfis automáticos trocam o perfil sozinhos de acordo com o programa em primeiro plano (a janela que você está usando)."
+
+msgid "The link is the profile NAME. A rule says: “while program X is in front, use the profile called Y”. Every connected controller that has a profile with that exact name switches to it; controllers without it keep their current profile. When you go to another program, they return to their normal profile."
+msgstr "A ligação é feita pelo NOME do perfil. Uma regra diz: “enquanto o programa X estiver na frente, use o perfil chamado Y”. Cada controle conectado que tiver um perfil com exatamente esse nome passa a usá-lo; os controles que não têm continuam com o perfil atual. Quando você vai para outro programa, eles voltam ao perfil normal."
+
+msgid "Example — DaVinci Resolve:\n1. In Mapping, create a profile called “Video editing” on your controller and map the buttons you want there.\n2. In Settings › Automatic profiles, turn on “Switch profiles automatically”.\n3. In the program field type Resolve.exe (or pick it from “Open programs…” while Resolve is open), choose “Video editing” as the profile name and click “Add”.\n4. Now, whenever Resolve is the active window, the controller uses “Video editing”. The screen shows “(automatic)” next to the profile name."
+msgstr "Exemplo — DaVinci Resolve:\n1. Em Mapeamento, crie no seu controle um perfil chamado “Edição de vídeo” e mapeie nele os botões que quiser.\n2. Em Configurações › Perfis automáticos, ligue “Trocar de perfil automaticamente”.\n3. No campo do programa digite Resolve.exe (ou escolha em “Programas abertos…” com o Resolve aberto), escolha “Edição de vídeo” como nome do perfil e clique em “Adicionar”.\n4. Pronto: sempre que o Resolve for a janela ativa, o controle usa “Edição de vídeo”. A tela mostra “(automático)” ao lado do nome do perfil."
+
+msgid "Tip: the program name is the executable file name (Resolve.exe, chrome.exe…). “Open programs…” lists the ones running right now so you don't have to guess."
+msgstr "Dica: o nome do programa é o nome do arquivo executável (Resolve.exe, chrome.exe…). “Programas abertos…” lista os que estão rodando agora, para você não precisar adivinhar."
+
+msgid "Pause, notification area and starting with Windows"
+msgstr "Pausar, área de notificação e iniciar com o Windows"
+
+msgid "Pause stops all mappings at once (and releases any key PadMap is holding). Use the button at the bottom of the sidebar, the tray menu, or the global shortcut (Ctrl+Alt+P by default — change it in Settings). When paused, the tray icon turns grey."
+msgstr "Pausar interrompe todos os mapeamentos de uma vez (e solta qualquer tecla que o PadMap esteja segurando). Use o botão no rodapé do menu lateral, o menu da bandeja ou o atalho global (Ctrl+Alt+P por padrão — troque em Configurações). Pausado, o ícone da bandeja fica cinza."
+
+msgid "Closing the window with X keeps PadMap running in the notification area (if “Minimize on close” is on): the mapping keeps working and the window is rebuilt when you click the tray icon. To quit for real, use “Quit” in the tray menu."
+msgstr "Fechar a janela no X mantém o PadMap rodando na área de notificação (se “Minimizar ao fechar” estiver ligado): o mapeamento continua funcionando e a janela volta quando você clica no ícone da bandeja. Para sair de vez, use “Sair” no menu da bandeja."
+
+msgid "“Start with Windows” opens PadMap when you sign in; with “Start minimized” it goes straight to the notification area."
+msgstr "“Iniciar com o Windows” abre o PadMap quando você entra no Windows; com “Iniciar minimizado”, ele vai direto para a área de notificação."
+
+msgid "Backup: export and import"
+msgstr "Backup: exportar e importar"
+
+msgid "“Export…” saves a .padmap.json file with what you tick: all profiles, controller nicknames and types, and general settings. Keep it as a backup or copy it to another PC."
+msgstr "“Exportar…” salva um arquivo .padmap.json com o que você marcar: todos os perfis, apelidos e tipos dos controles e as configurações gerais. Guarde como backup ou copie para outro PC."
+
+msgid "“Import…” reads such a file, checks it and shows a summary before changing anything:\n• Merge with current — keeps what you have and adds what is in the file. Profiles with the same name are replaced by the file's version; new profiles and controllers are added.\n• Replace everything — what is in the file replaces the current configuration (parts not included in the file stay as they are)."
+msgstr "“Importar…” lê esse arquivo, confere e mostra um resumo antes de mudar qualquer coisa:\n• Mesclar com o atual — mantém o que você tem e acrescenta o que está no arquivo. Perfis com o mesmo nome são trocados pela versão do arquivo; perfis e controles novos são adicionados.\n• Substituir tudo — o que está no arquivo substitui a configuração atual (as partes que não vieram no arquivo continuam como estão)."
+
+msgid "Limitations"
+msgstr "Limitações"
+
+msgid "• Games still see the original controller as well. Hiding it needs a driver such as HidHide, which PadMap does not install.\n• Programs running as administrator do not receive PadMap's keys unless PadMap also runs as administrator (a Windows security rule).\n• Some games with anti-cheat ignore simulated keys.\n• Vibration works only on Xbox-compatible controllers."
+msgstr "• Os jogos continuam vendo também o controle original. Escondê-lo exige um driver como o HidHide, que o PadMap não instala.\n• Programas rodando como administrador não recebem as teclas do PadMap, a não ser que o PadMap também rode como administrador (regra de segurança do Windows).\n• Alguns jogos com anti-cheat ignoram teclas simuladas.\n• A vibração só funciona em controles compatíveis com Xbox."

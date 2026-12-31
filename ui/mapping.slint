@@ -1,0 +1,806 @@
+import { ScrollView } from "std-widgets.slint";
+import {
+    Theme, Icons, Icon, Card, Btn, Segmented, Keycap, StatusDot, Dropdown, Slider01, Stepper, DashedBox, SectionLabel
+} from "components.slint";
+
+export struct TabItem {
+    label: string,
+    connected: bool,
+}
+
+export struct BindingRow {
+    input: string,
+    // Key combination as display labels (empty for non-key actions).
+    keys: [string],
+    // Description for non-key actions ("Text “…”", "Left click").
+    action: string,
+    has-action: bool,
+    mode: string,
+}
+
+// State and callbacks of the Mapping screen, driven from Rust (src/ui/mapping.rs).
+export global MapUi {
+    in property <[TabItem]> tabs;
+    in-out property <int> tab: -1;
+
+    in property <[string]> profiles;
+    in-out property <int> profile: -1;
+    in property <bool> profile-active;
+    // The active profile was chosen by an automatic rule.
+    in property <bool> profile-auto;
+    in property <bool> can-delete-profile;
+
+    in property <[BindingRow]> rows;
+    in-out property <int> row: -1;
+
+    // Editor
+    in property <bool> ed-open;
+    in property <bool> ed-new;
+    in property <string> ed-input;
+    in property <bool> ed-has-input;
+    in property <bool> ed-axis;
+    in property <bool> device-connected;
+    in-out property <int> ed-action;
+    in property <[string]> ed-keys;
+    in-out property <string> ed-text;
+    in-out property <int> ed-mouse;
+    in property <[string]> ed-targets;
+    in-out property <int> ed-target: -1;
+    in-out property <int> ed-mode;
+    in-out property <float> ed-threshold: 0.5;
+    in-out property <int> ed-delay: 400;
+    in-out property <int> ed-interval: 100;
+    in-out property <int> ed-rate: 10;
+    in property <bool> detecting;
+    in property <bool> recording;
+    in property <string> test-status;
+    in property <string> ed-error;
+    // The input is already used by another mapping of the profile.
+    in property <bool> ed-conflict;
+
+    callback select-tab(int);
+    callback select-profile(int);
+    callback new-profile();
+    callback rename-profile(string);
+    callback duplicate-profile();
+    callback delete-profile();
+    callback activate-profile();
+    callback new-binding();
+    callback select-row(int);
+    callback detect();
+    callback cancel-detect();
+    callback record();
+    callback cancel-record();
+    callback clear-keys();
+    callback test();
+    callback remove();
+    callback save();
+    callback save-replace();
+}
+
+component DeviceTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <bool> connected;
+    callback clicked;
+    height: 34px;
+    border-radius: 6px;
+    background: active ? Theme.card : (tab-ta.has-hover ? Theme.hover : transparent);
+    border-width: active ? 1px : 0;
+    border-color: active ? #f5a52466 : Theme.card-border;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 14px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            StatusDot {
+                tint: root.connected ? Theme.ok : Theme.text2;
+            }
+        }
+        Text {
+            text: root.text;
+            font-size: 13px;
+            font-weight: root.active ? 600 : 400;
+            color: root.active ? Theme.text : Theme.text2;
+            vertical-alignment: center;
+        }
+    }
+    tab-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component BindingRowView inherits Rectangle {
+    in property <BindingRow> item;
+    in property <bool> selected;
+    callback clicked;
+    height: 48px;
+    background: selected ? #f5a52414 : (row-ta.has-hover ? Theme.hover : transparent);
+    row-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+    Rectangle {
+        x: 0;
+        width: 3px;
+        background: root.selected ? Theme.accent : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 16px;
+        spacing: 12px;
+        Text {
+            width: 30%;
+            text: root.item.input;
+            font-size: 13px;
+            color: Theme.text;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 5px;
+            alignment: start;
+            if !root.item.has-action: Text {
+                text: @tr("No action");
+                font-size: 13px;
+                color: Theme.text2;
+                vertical-alignment: center;
+            }
+            if root.item.has-action && root.item.keys.length == 0: Text {
+                text: root.item.action;
+                font-size: 13px;
+                color: Theme.text;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            for k[i] in root.item.keys: HorizontalLayout {
+                spacing: 5px;
+                if i > 0: Text {
+                    text: "+";
+                    color: Theme.text2;
+                    vertical-alignment: center;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Keycap {
+                        text: k;
+                    }
+                }
+            }
+        }
+        Text {
+            width: 150px;
+            text: root.item.mode;
+            font-size: 13px;
+            color: Theme.text2;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.card-border;
+    }
+}
+
+component FieldBox inherits Rectangle {
+    background: Theme.field;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.field-border;
+}
+
+component Editor inherits Card {
+    property <[string]> mode-help: [
+        @tr("One quick tap each time the input is activated."),
+        @tr("Keys stay down while the input is active."),
+        @tr("First activation presses the keys, the second one releases them."),
+        @tr("Fires once and, while held, repeats after the initial delay."),
+        @tr("Fires repeatedly while the input is active."),
+    ];
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        Text {
+            text: MapUi.ed-new ? @tr("New mapping") : @tr("Edit mapping");
+            font-size: 16px;
+            font-weight: 600;
+            color: Theme.text;
+        }
+
+        if !MapUi.ed-open: VerticalLayout {
+            vertical-stretch: 1;
+            Text {
+                text: @tr("Select a mapping on the left, or create a new one.");
+                font-size: 13px;
+                color: Theme.text2;
+                wrap: word-wrap;
+            }
+        }
+
+        if MapUi.ed-open: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: 12px;
+                padding-right: 10px;
+
+                // --- Input ---
+                SectionLabel {
+                    text: @tr("INPUT");
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    FieldBox {
+                        height: 34px;
+                        horizontal-stretch: 1;
+                        border-color: MapUi.detecting ? Theme.accent : Theme.field-border;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            Text {
+                                text: MapUi.detecting ? @tr("Press a button or move an axis…") : (MapUi.ed-has-input ? MapUi.ed-input : @tr("None yet"));
+                                font-size: 13px;
+                                color: MapUi.detecting ? Theme.accent : (MapUi.ed-has-input ? Theme.text : Theme.text2);
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                    if !MapUi.detecting: Btn {
+                        text: @tr("Detect");
+                        kind: 0;
+                        enabled: MapUi.device-connected;
+                        clicked => {
+                            MapUi.detect();
+                        }
+                    }
+                    if MapUi.detecting: Btn {
+                        text: @tr("Cancel");
+                        clicked => {
+                            MapUi.cancel-detect();
+                        }
+                    }
+                }
+                if !MapUi.device-connected: Text {
+                    text: @tr("Connect this controller to detect its inputs.");
+                    font-size: 12px;
+                    color: Theme.text2;
+                    wrap: word-wrap;
+                }
+                if MapUi.ed-axis: VerticalLayout {
+                    spacing: 6px;
+                    HorizontalLayout {
+                        Text {
+                            text: @tr("Axis threshold");
+                            font-size: 13px;
+                            color: Theme.text2;
+                        }
+                        Text {
+                            text: round(MapUi.ed-threshold * 100) + "%";
+                            font-family: Theme.mono;
+                            font-size: 13px;
+                            color: Theme.text;
+                            horizontal-alignment: right;
+                        }
+                    }
+                    Slider01 {
+                        value <=> MapUi.ed-threshold;
+                    }
+                }
+
+                // --- Action ---
+                SectionLabel {
+                    text: @tr("ACTION TYPE");
+                }
+                Segmented {
+                    options: [@tr("Shortcut"), @tr("Text"), @tr("Mouse"), @tr("Switch profile")];
+                    current <=> MapUi.ed-action;
+                }
+
+                if MapUi.ed-action == 0: VerticalLayout {
+                    spacing: 8px;
+                    SectionLabel {
+                        text: @tr("KEY COMBINATION");
+                    }
+                    DashedBox {
+                        height: 64px;
+                        dash: MapUi.recording ? Theme.accent : Theme.field-border;
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            spacing: 6px;
+                            alignment: start;
+                            if MapUi.recording: Text {
+                                text: @tr("Press the combination on the keyboard…");
+                                font-size: 13px;
+                                color: Theme.accent;
+                                vertical-alignment: center;
+                            }
+                            if !MapUi.recording && MapUi.ed-keys.length == 0: Text {
+                                text: @tr("No keys yet");
+                                font-size: 13px;
+                                color: Theme.text2;
+                                vertical-alignment: center;
+                            }
+                            if !MapUi.recording: HorizontalLayout {
+                                spacing: 6px;
+                                for k[i] in MapUi.ed-keys: HorizontalLayout {
+                                    spacing: 6px;
+                                    if i > 0: Text {
+                                        text: "+";
+                                        color: Theme.text2;
+                                        vertical-alignment: center;
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Keycap {
+                                            text: k;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        if !MapUi.recording: Btn {
+                            text: @tr("Record shortcut");
+                            icon: Icons.keyboard;
+                            clicked => {
+                                MapUi.record();
+                            }
+                        }
+                        if MapUi.recording: Btn {
+                            text: @tr("Cancel");
+                            clicked => {
+                                MapUi.cancel-record();
+                            }
+                        }
+                        if !MapUi.recording && MapUi.ed-keys.length > 0: Btn {
+                            text: @tr("Clear");
+                            kind: 2;
+                            clicked => {
+                                MapUi.clear-keys();
+                            }
+                        }
+                    }
+                }
+
+                if MapUi.ed-action == 1: VerticalLayout {
+                    spacing: 8px;
+                    SectionLabel {
+                        text: @tr("TEXT TO TYPE");
+                    }
+                    FieldBox {
+                        height: 34px;
+                        border-color: text-input.has-focus ? Theme.accent : Theme.field-border;
+                        text-input := TextInput {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            height: parent.height;
+                            vertical-alignment: center;
+                            single-line: true;
+                            font-size: 13px;
+                            color: Theme.text;
+                            text <=> MapUi.ed-text;
+                        }
+                    }
+                }
+
+                if MapUi.ed-action == 2: VerticalLayout {
+                    spacing: 8px;
+                    SectionLabel {
+                        text: @tr("MOUSE");
+                    }
+                    Segmented {
+                        options: [@tr("Left"), @tr("Right"), @tr("Middle"), @tr("Scroll ↑"), @tr("Scroll ↓")];
+                        current <=> MapUi.ed-mouse;
+                    }
+                }
+
+                if MapUi.ed-action == 3: VerticalLayout {
+                    spacing: 8px;
+                    SectionLabel {
+                        text: @tr("GO TO PROFILE");
+                    }
+                    if MapUi.ed-targets.length == 0: Text {
+                        text: @tr("Create another profile for this controller first.");
+                        font-size: 13px;
+                        color: Theme.text2;
+                        wrap: word-wrap;
+                    }
+                    if MapUi.ed-targets.length > 0: Dropdown {
+                        options: MapUi.ed-targets;
+                        current <=> MapUi.ed-target;
+                        placeholder: @tr("Choose a profile");
+                    }
+                }
+
+                // --- Mode ---
+                SectionLabel {
+                    text: @tr("TRIGGER MODE");
+                }
+                Segmented {
+                    options: [@tr("Press"), @tr("Hold"), @tr("Toggle"), @tr("Repeat"), @tr("Turbo")];
+                    current <=> MapUi.ed-mode;
+                }
+                Text {
+                    text: root.mode-help[MapUi.ed-mode];
+                    font-size: 12px;
+                    color: Theme.text2;
+                    wrap: word-wrap;
+                }
+                if MapUi.ed-mode == 3: HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        spacing: 4px;
+                        Text {
+                            text: @tr("Initial delay");
+                            font-size: 12px;
+                            color: Theme.text2;
+                        }
+                        Stepper {
+                            value <=> MapUi.ed-delay;
+                            minimum: 100;
+                            maximum: 2000;
+                            step: 50;
+                            suffix: " ms";
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: 4px;
+                        Text {
+                            text: @tr("Interval");
+                            font-size: 12px;
+                            color: Theme.text2;
+                        }
+                        Stepper {
+                            value <=> MapUi.ed-interval;
+                            minimum: 20;
+                            maximum: 1000;
+                            step: 10;
+                            suffix: " ms";
+                        }
+                    }
+                }
+                if MapUi.ed-mode == 4: VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: @tr("Speed");
+                        font-size: 12px;
+                        color: Theme.text2;
+                    }
+                    Stepper {
+                        value <=> MapUi.ed-rate;
+                        minimum: 1;
+                        maximum: 50;
+                        step: 1;
+                        suffix: @tr("/s");
+                    }
+                }
+            }
+        }
+
+        if MapUi.ed-open && MapUi.ed-error != "": Text {
+            text: MapUi.ed-error;
+            font-size: 12px;
+            color: Theme.danger;
+            wrap: word-wrap;
+        }
+        if MapUi.ed-open && MapUi.test-status != "": Text {
+            text: MapUi.test-status;
+            font-size: 12px;
+            color: Theme.accent;
+            wrap: word-wrap;
+        }
+        if MapUi.ed-open: HorizontalLayout {
+            spacing: 8px;
+            Btn {
+                text: @tr("Test");
+                icon: Icons.play;
+                clicked => {
+                    MapUi.test();
+                }
+            }
+            if !MapUi.ed-new: Btn {
+                text: @tr("Remove");
+                kind: 3;
+                clicked => {
+                    MapUi.remove();
+                }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            if !MapUi.ed-conflict: Btn {
+                text: @tr("Save");
+                kind: 0;
+                clicked => {
+                    MapUi.save();
+                }
+            }
+            if MapUi.ed-conflict: Btn {
+                text: @tr("Replace");
+                kind: 0;
+                clicked => {
+                    MapUi.save-replace();
+                }
+            }
+        }
+    }
+}
+
+export component MappingPage inherits VerticalLayout {
+    property <bool> renaming;
+    property <bool> confirm-delete;
+    padding: 28px;
+    spacing: 16px;
+
+    HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            spacing: 4px;
+            horizontal-stretch: 1;
+            Text {
+                text: @tr("Mapping");
+                font-size: 24px;
+                font-weight: 600;
+                color: Theme.text;
+            }
+            Text {
+                text: @tr("Choose a controller and a profile, then link each input to a key, text, mouse action or profile switch.");
+                font-size: 13px;
+                color: Theme.text2;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: start;
+            horizontal-stretch: 0;
+            Btn {
+                text: @tr("+ New mapping");
+                kind: 0;
+                enabled: MapUi.tab >= 0;
+                clicked => {
+                    MapUi.new-binding();
+                }
+            }
+        }
+    }
+
+    if MapUi.tabs.length == 0: Card {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: center;
+            padding: 40px;
+            Text {
+                text: @tr("No controllers yet. Connect one and it shows up here.");
+                font-size: 14px;
+                color: Theme.text2;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    if MapUi.tabs.length > 0: HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        for t[i] in MapUi.tabs: DeviceTab {
+            text: t.label;
+            connected: t.connected;
+            active: i == MapUi.tab;
+            clicked => {
+                root.renaming = false;
+                root.confirm-delete = false;
+                MapUi.select-tab(i);
+            }
+        }
+    }
+
+    if MapUi.tabs.length > 0: HorizontalLayout {
+        spacing: 8px;
+        Text {
+            text: @tr("Profile");
+            font-size: 13px;
+            color: Theme.text2;
+            vertical-alignment: center;
+        }
+        if !root.renaming: Dropdown {
+            width: 240px;
+            options: MapUi.profiles;
+            current <=> MapUi.profile;
+            changed(i) => {
+                root.confirm-delete = false;
+                MapUi.select-profile(i);
+            }
+        }
+        if root.renaming: FieldBox {
+            width: 240px;
+            height: 32px;
+            border-color: Theme.accent;
+            rename-input := TextInput {
+                x: 10px;
+                width: parent.width - 20px;
+                height: parent.height;
+                vertical-alignment: center;
+                single-line: true;
+                font-size: 13px;
+                color: Theme.text;
+                text: MapUi.profile >= 0 && MapUi.profile < MapUi.profiles.length ? MapUi.profiles[MapUi.profile] : "";
+                init => {
+                    self.focus();
+                    self.select-all();
+                }
+                accepted => {
+                    MapUi.rename-profile(self.text);
+                    root.renaming = false;
+                }
+                key-pressed(e) => {
+                    if (e.text == Key.Escape) {
+                        root.renaming = false;
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+        if MapUi.profile-active: Rectangle {
+            border-radius: 4px;
+            background: #4ade801f;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                Text {
+                    text: MapUi.profile-auto ? @tr("Active (automatic)") : @tr("Active");
+                    font-size: 12px;
+                    color: Theme.ok;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        if !MapUi.profile-active: Btn {
+            text: @tr("Use this profile");
+            clicked => {
+                MapUi.activate-profile();
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        Btn {
+            text: @tr("New profile");
+            kind: 2;
+            clicked => {
+                root.renaming = false;
+                MapUi.new-profile();
+            }
+        }
+        Btn {
+            text: @tr("Rename");
+            icon: Icons.pencil;
+            kind: 2;
+            clicked => {
+                root.renaming = true;
+            }
+        }
+        Btn {
+            text: @tr("Duplicate");
+            kind: 2;
+            clicked => {
+                MapUi.duplicate-profile();
+            }
+        }
+        Btn {
+            text: @tr("Delete");
+            icon: Icons.trash;
+            kind: 3;
+            enabled: MapUi.can-delete-profile;
+            clicked => {
+                root.confirm-delete = true;
+            }
+        }
+    }
+
+    if root.confirm-delete: Rectangle {
+        background: #ff9b8a14;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: #ff9b8a55;
+        HorizontalLayout {
+            padding: 10px;
+            spacing: 8px;
+            Text {
+                text: @tr("Delete this profile and all its mappings?");
+                color: Theme.text;
+                font-size: 13px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Btn {
+                text: @tr("Cancel");
+                clicked => {
+                    root.confirm-delete = false;
+                }
+            }
+            Btn {
+                text: @tr("Delete");
+                kind: 3;
+                clicked => {
+                    root.confirm-delete = false;
+                    MapUi.delete-profile();
+                }
+            }
+        }
+    }
+
+    if MapUi.tabs.length > 0: HorizontalLayout {
+        spacing: 20px;
+        vertical-stretch: 1;
+        Card {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 16px;
+                    padding-top: 12px;
+                    padding-bottom: 10px;
+                    spacing: 12px;
+                    SectionLabel {
+                        width: 30%;
+                        text: @tr("CONTROLLER INPUT");
+                    }
+                    SectionLabel {
+                        horizontal-stretch: 1;
+                        text: @tr("ACTION");
+                    }
+                    SectionLabel {
+                        width: 150px;
+                        text: @tr("MODE");
+                    }
+                }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.card-border;
+                }
+                if MapUi.rows.length == 0: VerticalLayout {
+                    padding: 24px;
+                    vertical-stretch: 1;
+                    Text {
+                        text: @tr("No mappings in this profile yet. Use “+ New mapping”.");
+                        font-size: 13px;
+                        color: Theme.text2;
+                        wrap: word-wrap;
+                    }
+                }
+                if MapUi.rows.length > 0: ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        for r[i] in MapUi.rows: BindingRowView {
+                            item: r;
+                            selected: i == MapUi.row;
+                            clicked => {
+                                MapUi.select-row(i);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Editor {
+            width: 380px;
+        }
+    }
+}
