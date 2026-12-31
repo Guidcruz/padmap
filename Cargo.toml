@@ -1,6 +1,6 @@
 [package]
 name = "padmap"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2021"
 authors = ["Guilherme Cruz"]
 description = "Maps game controller buttons, triggers and axes to keyboard keys and shortcuts on Windows."
