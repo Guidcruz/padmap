@@ -25,9 +25,12 @@ no executável; não há arquivos extras para instalar.
 
 ## Uso
 
+- O PadMap mapeia sempre que está aberto, com a janela aberta ou só na bandeja. "Pausar" para o
+  mapeamento e "Retomar" volta: pelo botão da janela, pelo menu da bandeja ou pelo atalho global
+  (Ctrl+Alt+P por padrão; dá para trocar em Configurações).
 - `padmap.exe` abre a janela.
-- `padmap.exe --autostart` é o modo usado pelo "Iniciar com o Windows": carrega a configuração,
-  começa a mapear e, se "Iniciar minimizado" estiver ligado, fica só na bandeja.
+- `padmap.exe --autostart` é o modo usado pelo "Iniciar com o Windows": carrega a configuração
+  e, se "Iniciar minimizado" estiver ligado, fica só na bandeja.
 - A configuração fica em `%APPDATA%\PadMap\config.json`. Se ela estiver corrompida, é renomeada
   para `config.broken.json` e o PadMap recomeça com os valores padrão.
 - Um registro de diagnóstico fica em `%APPDATA%\PadMap\padmap.log` (até ~512 KB; o anterior vai
